@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>しゃべくり社長 動画ナビ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #06080e;
+  --surface:   #0c1120;
+  --surface2:  #101827;
+  --border:    #1c2638;
+  --accent:    #6c4fff;
+  --accent-lo: rgba(108,79,255,.14);
+  --accent-md: rgba(108,79,255,.32);
+  --text:      #e2eaf8;
+  --sub:       #7080a0;
+  --dim:       #3e4f68;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% -5%,  rgba(108,79,255,.09), transparent),
+    radial-gradient(ellipse 50% 35% at 90% 105%, rgba(30,50,110,.14),   transparent);
+}
+.wrap { max-width: 1140px; margin: 0 auto; padding: 28px 18px; }
+
+/* hero */
+.hero {
+  background: linear-gradient(130deg, #0e1828 0%, #09111e 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 34px 38px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; left: -80px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(108,79,255,.18), transparent 65%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: #9d84ff;
+  background: var(--accent-lo);
+  border: 1px solid var(--accent-md);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+.hero h1 {
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.hero p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--sub);
+  max-width: 540px;
+}
+
+/* layout */
+.layout {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+/* sidebar */
+.sidebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 12px;
+  position: sticky;
+  top: 18px;
+}
+.sidebar-hd {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 8px;
+  margin-bottom: 10px;
+}
+.cat-list { display: flex; flex-direction: column; gap: 3px; }
+
+/* カテゴリ行 */
+.cat-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--sub);
+  padding: 9px 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  transition: background .13s, border-color .13s, color .13s;
+  line-height: 1.35;
+}
+.cat-btn:hover         { background: var(--surface2); color: var(--text); border-color: var(--border); }
+.cat-btn.active        { background: var(--accent-lo); border-color: var(--accent-md); color: var(--text); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.cat-btn.active .cname { color: #b0a0ff; }
+.cicon  { font-size: 15px; flex-shrink: 0; }
+.cname  { flex: 1; }
+.cbadge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--dim);
+  background: var(--surface2);
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  transition: background .13s, color .13s;
+}
+.cat-btn.active .cbadge { background: var(--accent-lo); color: #9d84ff; }
+
+/* 深掘り質問パネル（サイドバー内） */
+.qpanel {
+  display: none;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--accent-lo);
+  border: 1px solid var(--accent-md);
+  border-top: none;
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  padding: 6px 8px 8px;
+  margin-bottom: 3px;
+}
+.qpanel.open { display: flex; }
+.qpanel-hd {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: #7060cc;
+  padding: 2px 4px 5px;
+}
+.qchip {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--sub);
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: background .13s, border-color .13s, color .13s;
+}
+.qchip:hover  { background: rgba(108,79,255,.18); color: var(--text); border-color: var(--accent-md); }
+.qchip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* main */
+.main { min-width: 0; }
+
+/* toolbar */
+.toolbar {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-wrap { flex: 1; min-width: 180px; position: relative; }
+.search-icon {
+  position: absolute;
+  left: 11px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--dim);
+  pointer-events: none;
+  line-height: 0;
+}
+#search {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px 12px 10px 34px;
+  outline: none;
+  transition: border-color .15s;
+}
+#search:focus        { border-color: var(--accent-md); }
+#search::placeholder { color: var(--dim); }
+#sort {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px 12px;
+  outline: none;
+  cursor: pointer;
+}
+.btn-reset {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--sub);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 10px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .13s, color .13s, background .13s;
+}
+.btn-reset:hover { border-color: #c44; color: #f88; background: rgba(200,60,60,.08); }
+.rcnt { font-size: 12px; color: var(--dim); white-space: nowrap; }
+.rcnt strong { color: var(--sub); }
+
+/* video grid */
+.videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(244px, 1fr));
+  gap: 13px;
+}
+.vcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.vcard:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-md);
+  box-shadow: 0 16px 48px rgba(0,0,0,.45), 0 0 0 1px var(--accent-lo);
+}
+.vthumb {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: #040609;
+  position: relative;
+  flex-shrink: 0;
+}
+.vthumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .32s ease;
+}
+.vcard:hover .vthumb img { transform: scale(1.05); }
+.vplay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.42);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.vcard:hover .vplay { opacity: 1; }
+.vplay-icon {
+  width: 46px; height: 46px;
+  background: rgba(108,79,255,.92);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  color: #fff;
+  padding-left: 3px;
+}
+.vbody { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+.vtitle {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 10px;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vmeta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.vtag {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--dim);
+}
+.vdate { font-size: 11px; color: var(--dim); margin-left: auto; }
+.vlink {
+  display: block;
+  text-align: center;
+  background: var(--accent-lo);
+  border: 1px solid var(--accent-md);
+  border-radius: var(--r-sm);
+  color: #b4a0ff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 9px;
+  transition: background .15s, color .15s, border-color .15s;
+  letter-spacing: .01em;
+}
+.vlink:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* empty */
+.empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 70px 20px;
+  color: var(--dim);
+}
+.empty-icon { font-size: 44px; margin-bottom: 14px; }
+.empty p { font-size: 14px; line-height: 1.9; }
+.empty a { color: #9d84ff; cursor: pointer; text-decoration: underline; }
+
+/* mobile */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; padding: 12px 10px; }
+  .sidebar-hd { display: none; }
+  .cat-list { flex-direction: row; flex-wrap: wrap; gap: 7px; }
+  .cat-btn {
+    white-space: nowrap;
+    width: auto;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    border-radius: var(--r-sm) !important;
+  }
+  .cbadge { display: none; }
+  /* モバイルでは質問パネルを横並びチップに */
+  .qpanel {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-radius: var(--r-sm);
+    border-top: 1px solid var(--accent-md);
+    margin-top: 4px;
+    width: 100%;
+  }
+  .qpanel-hd { width: 100%; }
+  .qchip { width: auto; }
+  .hero { padding: 22px 20px; }
+  .rcnt { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-badge">▶ しゃべくり社長 動画ナビ</div>
+    <h1>どないしたん？</h1>
+    <p>
+      悩みから逆算して、しゃべくり社長の動画へご案内。
+    </p>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-hd">ジャンルを選ぶ</div>
+      <nav class="cat-list" id="cats"></nav>
+    </aside>
+
+    <main class="main">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <span class="search-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7.5"/>
+              <path d="m20 20-4.5-4.5"/>
+            </svg>
+          </span>
+          <input id="search" type="search" placeholder="キーワードで検索…" autocomplete="off" />
+        </div>
+        <select id="sort">
+          <option value="new">新しい順</option>
+          <option value="old">古い順</option>
+          <option value="title">タイトル順</option>
+        </select>
+        <button class="btn-reset" id="clear">リセット</button>
+        <div class="rcnt" id="count"></div>
+      </div>
+      <div class="videos" id="videos"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  { name:'すべて表示', icon:'✦', questions:[] },
+  { name:'営業・セールス', icon:'🤝', questions:[
+    { label:'新規顧客を獲りにいきたい',           ids:['1uMH4K7q540'] },
+    { label:'既存客との関係をもっと深めたい',     ids:['ZNfWprvLEtE'] },
+    { label:'成約率・クロージングを改善したい',   ids:['1uMH4K7q540','ZNfWprvLEtE'] }
+  ]},
+  { name:'集客・SNSマーケ', icon:'📱', questions:[
+    { label:'SNSで集客の仕組みを作りたい',         ids:['yBEEmpMd8gE','Js5KEFfRyyQ','Dh30dWcctRo','7iYz9bGyAzo'] },
+    { label:'集客の導線・ファネルを整えたい',       ids:['Dh30dWcctRo','Js5KEFfRyyQ'] },
+    { label:'何を発信すればいいかわからない',       ids:['yBEEmpMd8gE','Dh30dWcctRo','7iYz9bGyAzo'] }
+  ]},
+  { name:'起業・独立', icon:'🚀', questions:[
+    { label:'これから起業・独立を考えている',       ids:['AA0smtDsOOE','g1Bv6RLAnus','f79FlJ-5RcI'] },
+    { label:'独立前に基礎をしっかり学びたい',       ids:['g1Bv6RLAnus'] },
+    { label:'起業したが伸び悩んでいる',             ids:['f79FlJ-5RcI','rTSsdCAoTKU'] }
+  ]},
+  { name:'商品設計・コンセプト', icon:'💡', questions:[
+    { label:'自分の商品・サービスがぼやけている',   ids:['v0Rn4PEPQfY','eUKWf2vZVO0'] },
+    { label:'講座・コンサルなど無形商品を作りたい', ids:['eUKWf2vZVO0'] },
+    { label:'コンセプトを一から見直したい',         ids:['KqBFRGw8xEs','ZMTbr-c7hJo'] }
+  ]},
+  { name:'プレゼン・話し方', icon:'🎤', questions:[
+    { label:'話の構成・組み立てがうまくできない',   ids:['wPgy8wbDR04','HQ1jmZZIhgw'] },
+    { label:'思いが相手にうまく伝わらない',         ids:['HQ1jmZZIhgw','PX0rHWzInVY','jpUV9RfEpmA'] },
+    { label:'人前での説得力・印象を上げたい',       ids:['qhj8crOU7cM','PX0rHWzInVY'] }
+  ]},
+  { name:'マインド・成功法則', icon:'🔥', questions:[
+    { label:'頭ではわかっているのに動けない',       ids:['06Rpscb2T40','OvVCPDMo7pE','lhxQULODno0'] },
+    { label:'成功者の思考パターンを知りたい',       ids:['06Rpscb2T40','lhxQULODno0'] },
+    { label:'自信を持って行動できるようになりたい', ids:['AA0smtDsOOE','OvVCPDMo7pE'] }
+  ]},
+  { name:'チーム・組織', icon:'👥', questions:[
+    { label:'採用・人材の見極め方を知りたい',             ids:['41ZYPAEmOcY'] },
+    { label:'スタッフの育成・マネジメントで悩んでいる',   ids:['QIC44O5swWs'] },
+    { label:'チームの人間関係をうまく整えたい',           ids:['41ZYPAEmOcY','QIC44O5swWs'] }
+  ]},
+  { name:'総集編・入口', icon:'⭐', questions:[
+    { label:'まずチャンネル全体を把握したい',     ids:['pn3djs0olTc','h1Ff9mfGrUs','rTSsdCAoTKU'] },
+    { label:'どの動画から見ればいいか迷っている', ids:['pn3djs0olTc','rTSsdCAoTKU'] }
+  ]}
+];
+
+const VIDEOS = [
+  {ytid:'1uMH4K7q540',title:'半年で、あなたも企業のCMOになれる！中小企業を狙い撃ちして、安定して売り上げる方法教えます',date:'2025-01-18',cat:'営業・セールス'},
+  {ytid:'v0Rn4PEPQfY',title:'【本気指導】自分のコンテンツに自信を無くして迷っている経営者を一刀両断します！',date:'2024-04-30',cat:'商品設計・コンセプト'},
+  {ytid:'41ZYPAEmOcY',title:'【起業家必見】人を雇っても崩れないチームと人間関係の積み上げ方',date:'2026-04-02',cat:'チーム・組織'},
+  {ytid:'06Rpscb2T40',title:'【マインド叩き直し】目の前のお客さんから逃げている相談者の起業家マインドをぶった斬ります！',date:'2024-04-01',cat:'マインド・成功法則'},
+  {ytid:'h1Ff9mfGrUs',title:'【神回】オレの10年間、全てを見せます',date:'2026-02-12',cat:'総集編・入口'},
+  {ytid:'_ybNSiO0qtE',title:'【構想10年】新しい挑戦を始めます',date:'2025-07-11',cat:'総集編・入口'},
+  {ytid:'ZNfWprvLEtE',title:'絶対に売れる営業のやり方！必ず成功するためにはお客さんの○○を揺さぶれ！',date:'2025-05-01',cat:'営業・セールス'},
+  {ytid:'eUKWf2vZVO0',title:'【超有料級！】売上を爆発的に大きくしたい人は全員必見！無形ビジネスで120億を作った社長が完全解説！',date:'2025-06-06',cat:'商品設計・コンセプト'},
+  {ytid:'pn3djs0olTc',title:'あなたの人生が180度変わる！年商20億社長がビジネスの全てをあなたに伝えます',date:'2024-10-03',cat:'総集編・入口'},
+  {ytid:'lhxQULODno0',title:'成功する人は●●！総年商20億社長が語る決定的な違いと、成功する人の特徴を教えます',date:'2025-05-06',cat:'マインド・成功法則'},
+  {ytid:'KqBFRGw8xEs',title:'【伸び悩みの正体】仕組みができてるのにスケールしない理由、全部話します。',date:'2025-11-30',cat:'商品設計・コンセプト'},
+  {ytid:'AA0smtDsOOE',title:'これを見れば必ず起業が成功する！一歩が踏み出せない人への自信に繋がる情報を特別公開！',date:'2023-02-28',cat:'起業・独立'},
+  {ytid:'PX0rHWzInVY',title:'見れば人生が変わる！世界トップ経営者が愛用するプレゼンの極意を教えます！',date:'2024-06-11',cat:'プレゼン・話し方'},
+  {ytid:'yBEEmpMd8gE',title:'【完全版】SNS活用してる人必見！SNSマーケティングを徹底解説！',date:'2022-08-20',cat:'集客・SNSマーケ'},
+  {ytid:'jpUV9RfEpmA',title:'※史上最高のガチプレゼン※トーク力なくてもこの黄金テンプレートに当てはめるだけで成功確率が爆上がり！',date:'2022-08-24',cat:'プレゼン・話し方'},
+  {ytid:'Js5KEFfRyyQ',title:'これ１本でSNSのすべてが分かる！圧倒的収益を生み出すSNSマーケティング教えます',date:'2025-01-24',cat:'集客・SNSマーケ'},
+  {ytid:'g1Bv6RLAnus',title:'独立前にこれを見ろ！絶対に失敗しない「起業の教科書」教えます',date:'2023-12-21',cat:'起業・独立'},
+  {ytid:'OvVCPDMo7pE',title:'【神回】勝ち確の成功マインドを完全解説！人生の９割はマインドで決まります！',date:'2024-08-27',cat:'マインド・成功法則'},
+  {ytid:'Dh30dWcctRo',title:'SNSやってる人は全員見て！売上爆上げするSNSマーケティングの本質を完全解説！',date:'2024-03-30',cat:'集客・SNSマーケ'},
+  {ytid:'7iYz9bGyAzo',title:'【ビジネス初心者必見】集客がうまくいってる人は全員〇〇ができてます！',date:'2022-11-24',cat:'集客・SNSマーケ'},
+  {ytid:'f79FlJ-5RcI',title:'実績ゼロから起業するために必要なたったひとつのこと #ビジネス',date:'2024-01-10',cat:'起業・独立'},
+  {ytid:'wPgy8wbDR04',title:'【完全版】見るだけでプレゼンテーション力を爆発的に変える最強の方法（明日からすぐ使えます）',date:'2021-11-20',cat:'プレゼン・話し方'},
+  {ytid:'QIC44O5swWs',title:'【本質】右肩上がりに売上が伸びていく組織の作り方',date:'2025-03-15',cat:'チーム・組織'},
+  {ytid:'ZMTbr-c7hJo',title:'【よくあるミス！】求められてないことをやり続ける起業家の"根本..."',date:'2024-09-01',cat:'商品設計・コンセプト'},
+  {ytid:'HQ1jmZZIhgw',title:'【伝え方が全て】プレゼン下手はこの4つの構成にするだけで変わる',date:'2025-02-14',cat:'プレゼン・話し方'},
+  {ytid:'rTSsdCAoTKU',title:'※これ1本で起業家に必要なことを全て学べる神回だけをまとめました！',date:'2024-07-20',cat:'総集編・入口'},
+  {ytid:'qhj8crOU7cM',title:'おもんないセミナーになってるで！女性起業家の講演会をプロが...',date:'2024-03-09',cat:'プレゼン・話し方'}
+];
+
+let activeCat = null, activeQ = null;
+
+const catsEl   = document.getElementById('cats');
+const vEl      = document.getElementById('videos');
+const cntEl    = document.getElementById('count');
+const searchEl = document.getElementById('search');
+const sortEl   = document.getElementById('sort');
+
+const CAT_COUNTS = {};
+VIDEOS.forEach(v => { CAT_COUNTS[v.cat] = (CAT_COUNTS[v.cat] || 0) + 1; });
+
+function renderCats() {
+  catsEl.innerHTML = CATS.map(c => {
+    const n   = c.name === 'すべて表示' ? VIDEOS.length : (CAT_COUNTS[c.name] || 0);
+    const act = (c.name === 'すべて表示' && !activeCat) || c.name === activeCat;
+    const hasQ = c.questions.length > 0;
+
+    const qpanel = (act && hasQ) ? `
+      <div class="qpanel open" data-panel="${c.name}">
+        <div class="qpanel-hd">どれに近い？</div>
+        ${c.questions.map(q =>
+          `<button class="qchip${activeQ === q.label ? ' active' : ''}" data-q="${q.label}">${q.label}</button>`
+        ).join('')}
+      </div>` : '';
+
+    return `
+      <button class="cat-btn${act ? ' active' : ''}" data-cat="${c.name}">
+        <span class="cicon">${c.icon}</span>
+        <span class="cname">${c.name}</span>
+        <span class="cbadge">${n}</span>
+      </button>
+      ${qpanel}`;
+  }).join('');
+}
+
+function apply() {
+  let list = VIDEOS.slice();
+  const kw = searchEl.value.trim();
+
+  if (activeCat) list = list.filter(v => v.cat === activeCat);
+  if (activeQ) {
+    const c   = CATS.find(x => x.name === activeCat);
+    const q   = c?.questions.find(x => x.label === activeQ);
+    const ids = q?.ids || [];
+    list = list.filter(v => ids.includes(v.ytid));
+  }
+  if (kw) list = list.filter(v => v.title.includes(kw));
+
+  const sv = sortEl.value;
+  if (sv === 'old')        list.sort((a, b) => a.date.localeCompare(b.date));
+  else if (sv === 'title') list.sort((a, b) => a.title.localeCompare(b.title, 'ja'));
+  else                     list.sort((a, b) => b.date.localeCompare(a.date));
+
+  if (!list.length) {
+    vEl.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🔍</div>
+        <p>条件に合う動画が見つかりませんでした。<br>
+        キーワードを変えるか、<a id="empty-reset">条件をリセット</a>してみてください。</p>
+      </div>`;
+    document.getElementById('empty-reset')?.addEventListener('click', reset);
+  } else {
+    vEl.innerHTML = list.map(v => `
+      <article class="vcard">
+        <div class="vthumb">
+          <img src="https://i.ytimg.com/vi/${v.ytid}/hqdefault.jpg"
+               alt="" loading="lazy"
+               onerror="this.closest('.vthumb').style.display='none'" />
+          <div class="vplay"><div class="vplay-icon">▶</div></div>
+        </div>
+        <div class="vbody">
+          <p class="vtitle">${v.title}</p>
+          <div class="vmeta">
+            <span class="vtag">${v.cat}</span>
+            ${v.date ? `<span class="vdate">${v.date}</span>` : ''}
+          </div>
+          <a class="vlink" href="https://www.youtube.com/watch?v=${v.ytid}"
+             target="_blank" rel="noopener">▶ 動画を見る</a>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  cntEl.innerHTML = `<strong>${list.length}本</strong>の動画`;
+}
+
+function reset() {
+  activeCat = null; activeQ = null;
+  searchEl.value = ''; sortEl.value = 'new';
+  renderCats(); apply();
+}
+
+document.addEventListener('click', e => {
+  const cb = e.target.closest('.cat-btn');
+  if (cb) {
+    const n = cb.dataset.cat;
+    activeCat = n === 'すべて表示' ? null : n;
+    activeQ = null;
+    renderCats(); apply();
+    return;
+  }
+  const qb = e.target.closest('.qchip');
+  if (qb) {
+    activeQ = activeQ === qb.dataset.q ? null : qb.dataset.q;
+    renderCats(); apply();
+  }
+});
+
+document.getElementById('clear').addEventListener('click', reset);
+searchEl.addEventListener('input', apply);
+sortEl.addEventListener('change', apply);
+
+renderCats(); apply();
+</script>
+</body>
+</html>
